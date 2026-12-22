@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { NgIf, NgFor } from '@angular/common';
+import { Component, signal } from '@angular/core';
+
 import { HttpClient } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
 
@@ -13,39 +13,31 @@ import { DxLoadPanelModule } from 'devextreme-angular/ui/load-panel';
 
 @Component({
   selector: 'app-root',
-  imports: [DxFileUploaderModule, DxLoadPanelModule, NgIf, NgFor],
+  imports: [DxFileUploaderModule, DxLoadPanelModule],
   templateUrl: './app.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./app.component.scss'],
 })
 export class AppComponent {
-  requests: any[];
+  requests = signal<any[]>([]);
 
-  wrapperClassName: string;
+  wrapperClassName = signal('');
 
-  loadPanelVisible: boolean;
+  loadPanelVisible = signal(true);
 
-  downloadFileName: string;
+  downloadFileName = signal('');
 
-  downloadUrl: string;
+  downloadUrl = signal('');
 
   gateway: AmazonGateway;
 
   amazon: AmazonFileSystem;
 
-  downloadPanelVisible: boolean;
+  downloadPanelVisible = signal(false);
 
   constructor(http: HttpClient) {
     const endpointUrl = 'https://localhost:52366/api/AmazonS3';
     this.gateway = new AmazonGateway(endpointUrl, this.onRequestExecuted.bind(this));
     this.amazon = new AmazonFileSystem(this.gateway);
-
-    this.requests = [];
-    this.wrapperClassName = '';
-    this.loadPanelVisible = true;
-    this.downloadFileName = '';
-    this.downloadUrl = '';
-    this.downloadPanelVisible = false;
 
     this.checkAmazonStatus(http);
     this.uploadChunk = this.uploadChunk.bind(this);
@@ -64,28 +56,28 @@ export class AppComponent {
 
   async onUploaded(e: UploadedEvent): Promise<any> {
     const url = await this.amazon.getPresignedDownloadUrl(e.file.name);
-    this.downloadFileName = e.file.name;
-    this.downloadUrl = url;
-    this.downloadPanelVisible = true;
+    this.downloadFileName.set(e.file.name);
+    this.downloadUrl.set(url);
+    this.downloadPanelVisible.set(true);
   }
 
   onValueChanged(_e: ValueChangedEvent): void {
-    this.downloadPanelVisible = false;
-    this.downloadFileName = '';
-    this.downloadUrl = '';
+    this.downloadPanelVisible.set(false);
+    this.downloadFileName.set('');
+    this.downloadUrl.set('');
   }
 
   onRequestExecuted({ method, urlPath, queryString }: { method: string; urlPath: string; queryString: string }): void {
     const request = { method, urlPath, queryString };
-    this.requests.unshift(request);
+    this.requests.update((requests) => [request, ...requests]);
   }
 
   checkAmazonStatus(http: HttpClient): void {
     lastValueFrom(http.get<{ active: boolean }>('https://localhost:52366/api/AmazonS3/getItems'))
       .then((result) => {
         result.active = true;
-        this.wrapperClassName = result.active ? 'show-widget' : 'show-message';
-        this.loadPanelVisible = false;
+        this.wrapperClassName.set(result.active ? 'show-widget' : 'show-message');
+        this.loadPanelVisible.set(false);
       })
       .catch(() => { });
   }
