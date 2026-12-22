@@ -304,3 +304,14 @@ TesterMetadata.xml
 # Backup files
 *.bak
 .DS_Store
+
+*/wwwroot/js/jquery.min.js
+*/wwwroot/js/bootstrap.min.js
+*/wwwroot/js/dx.all.js
+*/wwwroot/js/dx.aspnet.mvc.js
+*/wwwroot/js/dx.aspnet.data.js
+*/wwwroot/css/bootstrap.css
+*/wwwroot/css/dx.common.css
+*/wwwroot/css/dx.fluent-next.blue.light.compact.css
+*/wwwroot/css/icons/
+*/wwwroot/css/fonts/
