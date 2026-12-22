@@ -1,11 +1,15 @@
-import { describe, it, expect } from 'vitest';
+import {
+  describe, it, expect, vi,
+} from 'vitest';
 
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import Content from '../HomeContent.vue';
 
 describe('Content', () => {
-  it('renders properly', () => {
+  it('renders properly', async() => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
     const wrapper = mount(Content, { props: { text: 'count' } });
-    expect(wrapper.text()).toContain('count');
+    await flushPromises();
+    expect(wrapper.find('.dx-fileuploader').exists()).toBe(true);
   });
 });

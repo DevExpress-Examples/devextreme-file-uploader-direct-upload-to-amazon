@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import type { Ref } from 'vue';
 
-import 'devextreme/dist/css/dx.material.blue.light.compact.css';
+import 'devextreme/dist/css/dx.fluent-next.blue.light.compact.css';
 import { DxFileUploader } from 'devextreme-vue/file-uploader';
 import { DxLoadPanel, DxPosition } from 'devextreme-vue/load-panel';
 import { AmazonGateway } from '../services/amazon.gateway';
